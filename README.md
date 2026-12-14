@@ -199,3 +199,30 @@ The Shannon entropy H = -sum(p log2 p) was used (maximum = 1 bit for a binary va
 ## Files
 
 `task1.py` loading, `task2.py` distributions, `task3.py` normality, `task4a.py` / `task4b.py` heart-rate comparison and CI plot, `task5.py` age vs thalach, `task6b.py` naive analysis, `task7.py` confounder analysis, `task8.py` bonus (entropy). Plots: `distributions.png`, `qqplots.png`, `thalach_means.png`, `age_thalach.png`, `naive_scatter.png`, `controlled_scatter.png`.
+
+## PW4 - Supervised & Unsupervised Learning (Concrete & Wine Datasets)
+
+### Part A: Concrete Compressive Strength
+
+- **Data Cleaning & Split:** Removed 25 duplicate rows (0 missing values across all columns), leaving **1,005** rows (`804` train / `201` test).
+- **Linear & Polynomial Regression:**
+  - Degree 1 (8 features): Train RMSE = `10.0018`, Test RMSE = `11.1913`, Test $R^2$ = `0.5802`
+  - Degree 2 (44 features): Train RMSE = `6.9892`, Test RMSE = `8.3080`, Test $R^2$ = `0.7686`
+  - Degree 3 (164 features): Train RMSE = `4.3961`, Test RMSE = `5.9515`, Test $R^2$ = `0.8813`
+  - Degree 4 (494 features): Train RMSE = `2.3339`, Test RMSE = `39.4096`, Test $R^2$ = `-4.2061` (strong overfitting on test set)
+- **Classification (KNN & Decision Tree):**
+  - Class split: `0` (`0.642`) vs. `1` (`0.358`)
+  - **KNN (`K=5`, with scaler):** Test Accuracy = `0.8159` (vs. `0.8060` without scaler), Precision = `0.7465`, Recall = `0.7361`, F1 = `0.7413` (`TP=53, FP=18, FN=19, TN=111`)
+  - **KNN (`K=5`) across 5 random splits (`random_state` 0–4):** Mean Test Accuracy = `0.8448` ($\text{SD} = 0.0271$, range `0.8010`–`0.8657`)
+  - **Decision Tree (`max_depth=5`, 26 leaves):** Test Accuracy = `0.8458`, Precision = `0.7733`, Recall = `0.8056`, F1 = `0.7891` (`TP=58, FP=17, FN=14, TN=112`); metrics saved to `results/A_metrics.csv`
+- **Feature Importance & Physics-Based Features:**
+  - Top features vary by method (e.g., `age`, `cement`, `superplastic` lead in tree/permutation importance, while `cement` has the largest standardized linear coefficient at `12.1188`).
+  - Adding physics-inspired features (`log(age)` alone: Test $R^2$ = `0.8037`; `log(age)` + `w/b`: Test $R^2$ = `0.8064` with 8 features) improved test $R^2$ compared to baseline linear regression.
+
+### Part B: Wine Recognition Dataset
+
+- **Dataset:** 178 instances, 13 numeric attributes across 3 classes (`class_0`: 59, `class_1`: 71, `class_2`: 48), no missing values.
+- **PCA & Scaling Effect:**
+  - First 2 principal components explain `0.5541` (`55.41%`) of variance (`PC1`: `0.3620`, `PC2`: `0.1921`), and the first 5 PCs explain `0.8016` (`80.16%`).
+  - Clustering / label agreement is `0.966` on **scaled data** and on the **first 2 PCs of scaled data**, compared to `0.702` on **raw data** (showing the impact of feature scaling).
+  - KNN achieved `0.933` both on all 13 scaled features and on the first 2 PCs.
