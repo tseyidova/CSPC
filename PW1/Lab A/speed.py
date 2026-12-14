@@ -11,7 +11,6 @@ lam = 0.4
 start = time.perf_counter()
 simulate_loop(N0, lam)
 loop_time = time.perf_counter() - start
-
 start = time.perf_counter()
 simulate(N0, lam)
 numpy_time = time.perf_counter() - start
